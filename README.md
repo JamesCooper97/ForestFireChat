@@ -58,7 +58,7 @@ This is the official Python implementation of the paper: "**Forest-Chat: Adaptin
     <details open>
     
     Link: [AnyChange](https://github.com/facebookresearch/segment-anything?tab=readme-ov-file#model-checkpoints)
-    Link: [AnyChangeModel](https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth)
+    Or the direct download link: [AnyChangeModel](https://dl.fbaipublicfiles.com/segment_anything/sam_vit_h_4b8939.pth)
 
     Place the downloaded model into: `Multi_change/models_ckpt/` with the name unchanged (`sam_vit_h_4b8939.pth`)
 
