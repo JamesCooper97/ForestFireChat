@@ -283,7 +283,7 @@ Multi_change/configs/sam2.1/sam2.1_hiera_l.yaml
 
 **Run AnyChange2 inference:**
 ```bash
-python test_anychange2.py \
+python test_sac2.py \
     --data_folder ./data/Forest-Change-dataset/images \
     --anychange_network_path ./models_ckpt/sam2.1_hiera_large.pt \
     --sam2_config_file ./configs/sam2.1/sam2.1_hiera_l.yaml \
