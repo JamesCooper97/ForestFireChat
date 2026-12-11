@@ -283,7 +283,7 @@ Multi_change/configs/sam2.1/sam2.1_hiera_l.yaml
 
 **Run AnyChange2 inference:**
 ```bash
-python test_sac2.py \
+python test_sac_2.py \
     --data_folder ./data/Forest-Change-dataset/images \
     --anychange_network_path ./models_ckpt/sam2.1_hiera_large.pt \
     --sam2_config_file ./configs/sam2.1/sam2.1_hiera_l.yaml \
@@ -302,7 +302,7 @@ Bayesian hyperparameter search is available for both AnyChange versions using We
 
 **AnyChange (SAM v1):**
 ```bash
-python anychange_hyperparameter_search.py \
+python sac_hyperparameter_search.py \
     --data_folder ./data/Forest-Change-dataset/images \
     --anychange_network_path ./models_ckpt/sam_vit_h_4b8939.pth \
     --run_count 20
@@ -310,7 +310,7 @@ python anychange_hyperparameter_search.py \
 
 **AnyChange2 (SAM2):**
 ```bash
-python anychange2_hyperparameter_search.py \
+python sac_2_hyperparameter_search.py \
     --data_folder ./data/Forest-Change-dataset/images \
     --anychange_network_path ./models_ckpt/sam2.1_hiera_large.pt \
     --sam2_config_file ./configs/sam2.1/sam2.1_hiera_l.yaml \
