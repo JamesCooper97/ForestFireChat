@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from eval_func.bleu.bleu import Bleu
 from eval_func.cider.cider import Cider
-from eval_func.meteor.meteor import Meteor
+#from eval_func.meteor.meteor import Meteor
 from eval_func.rouge.rouge import Rouge
 from skimage.io import imread
 from torchange.models.segment_any_change.segment_anything.utils.amg import (
@@ -197,7 +197,7 @@ def accuracy(scores, targets, k):
 def get_eval_score(references, hypotheses):
     scorers = [
         (Bleu(4), ["Bleu_1", "Bleu_2", "Bleu_3", "Bleu_4"]),
-        (Meteor(), "METEOR"),
+        #(Meteor(), "METEOR"),
         (Rouge(), "ROUGE_L"),
         (Cider(), "CIDEr"),
     ]

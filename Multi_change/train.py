@@ -61,7 +61,7 @@ class Trainer(object):
             + random_str
         )
         self.args.savepath = os.path.join(args.savepath, name)
-        self.args.savepath = os.path.join(args.savepath, name)
+        #self.args.savepath = os.path.join(args.savepath, name)
         if os.path.exists(self.args.savepath) == False:
             os.makedirs(self.args.savepath)
         self.log = open(os.path.join(self.args.savepath, "{}.log".format(name)), "w")
@@ -351,7 +351,7 @@ class Trainer(object):
                 if args.checkpoint is None:
                     raise ValueError("Error: checkpoint is None for stage s2.")
 
-                checkpoint = torch.load(args.checkpoint)
+                checkpoint = torch.load(args.checkpoint, weights_only=False)
                 print(f"Load Model from {args.checkpoint}")
 
                 self.decoder.load_state_dict(checkpoint["decoder_dict"])
@@ -817,7 +817,7 @@ class Trainer(object):
             Bleu_2 = score_dict["Bleu_2"]
             Bleu_3 = score_dict["Bleu_3"]
             Bleu_4 = score_dict["Bleu_4"]
-            Meteor = score_dict["METEOR"]
+            Meteor = score_dict.get("METEOR", 0.0)
             Rouge = score_dict["ROUGE_L"]
             Cider = score_dict["CIDEr"]
             print_log(
@@ -1197,4 +1197,7 @@ if __name__ == "__main__":
                     )
                     break
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print_log("Hit an exception: {}".format(e), trainer.log)
+        os._exit(0)

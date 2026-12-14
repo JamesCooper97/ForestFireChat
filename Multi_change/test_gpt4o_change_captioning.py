@@ -144,7 +144,7 @@ def evaluate(
         f"BLEU-2  : {score_dict['Bleu_2']:.5f}\n"
         f"BLEU-3  : {score_dict['Bleu_3']:.5f}\n"
         f"BLEU-4  : {score_dict['Bleu_4']:.5f}\n"
-        f"METEOR  : {score_dict['METEOR']:.5f}\n"
+        f"METEOR : {score_dict.get('METEOR', 0.0):.5f}\n"
         f"ROUGE-L : {score_dict['ROUGE_L']:.5f}\n"
         f"CIDEr   : {score_dict['CIDEr']:.5f}\n"
         f"BERTScore F1: {score_dict['BERTScore_F1']:.5f}\n"

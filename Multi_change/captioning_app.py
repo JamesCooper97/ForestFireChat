@@ -497,21 +497,28 @@ class CaptioningApp:
             st.rerun()
 
     def _handle_file_browser(self):
-        selection = st_file_browser(
-            key="dataset_folder_picker",
-            path="./",
-            glob_patterns="**/*",
-            show_choose_file=True,
-            show_download_file=False,
-            show_delete_file=False,
-            show_upload_file=False,
-            show_new_folder=False,
-            show_preview=False,
+        if "browse_dir" not in st.session_state:
+            st.session_state.browse_dir = os.path.abspath("./")
+
+        cur = st.session_state.browse_dir
+        st.write(f"Current: `{cur}`")
+
+        subdirs = sorted(
+            d for d in os.listdir(cur)
+            if os.path.isdir(os.path.join(cur, d)) and not d.startswith(".")
         )
 
-        if selection and "target" in selection:
-            st.session_state.temp_selected_path = selection["target"]["path"]
+        c1, c2 = st.columns(2)
+        if c1.button("⬆ Up"):
+            st.session_state.browse_dir = os.path.dirname(cur)
             st.rerun()
+
+        choice = c2.selectbox("Open subfolder", [""] + subdirs)
+        if choice:
+            st.session_state.browse_dir = os.path.join(cur, choice)
+            st.rerun()
+
+        st.session_state.temp_selected_path = cur
 
     def _load_dataset(self):
         if len(st.session_state.examples) == 0:

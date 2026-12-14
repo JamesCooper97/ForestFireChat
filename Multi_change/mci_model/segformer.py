@@ -3,11 +3,11 @@ import os
 from functools import partial
 
 import torch
-from mmcv.runner import load_checkpoint
-from mmseg.utils import get_root_logger
+#from mmcv.runner import load_checkpoint
+#from mmseg.utils import get_root_logger
+import logging
 from timm.layers import DropPath, to_2tuple, trunc_normal_
 from torch import nn
-
 
 class Mlp(nn.Module):
     def __init__(
@@ -407,10 +407,11 @@ class MixVisionTransformer(nn.Module):
 
     def init_weights(self, pretrained=None):
         if isinstance(pretrained, str):
-            logger = get_root_logger()
-            load_checkpoint(
-                self, pretrained, map_location="cpu", strict=False, logger=logger
-            )
+            logger = logging.getLogger(__name__)
+            checkpoint = torch.load(pretrained, map_location='cpu')
+            state_dict = checkpoint.get('state_dict', checkpoint)
+            self.load_state_dict(state_dict, strict=False)
+
 
     def reset_drop_path(self, drop_path_rate):
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, sum(self.depths))]

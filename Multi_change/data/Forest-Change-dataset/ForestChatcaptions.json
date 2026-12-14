@@ -31854,6 +31854,108 @@
             "in",
             "size"
           ]
+        },
+        {
+          "raw": "3 areas of deforestation",
+          "tokens": [
+            "3",
+            "areas",
+            "of",
+            "deforestation"
+          ]
+        },
+        {
+          "raw": "slight forest degradation is noted primarily found in the top-left section",
+          "tokens": [
+            "slight",
+            "forest",
+            "degradation",
+            "is",
+            "noted",
+            "primarily",
+            "found",
+            "in",
+            "the",
+            "top-left",
+            "section"
+          ]
+        },
+        {
+          "raw": "primarily found in the top-left section limited deforestation observed found scattered in numerous small patches, which are showing some variation in size",
+          "tokens": [
+            "primarily",
+            "found",
+            "in",
+            "the",
+            "top-left",
+            "section",
+            "limited",
+            "deforestation",
+            "observed",
+            "found",
+            "scattered",
+            "in",
+            "numerous",
+            "small",
+            "patches",
+            "which",
+            "are",
+            "showing",
+            "some",
+            "variation",
+            "in",
+            "size"
+          ]
+        },
+        {
+          "raw": "primarily found in the top-left section limited deforestation observed occurring in many small patches, which are moderately varied in size",
+          "tokens": [
+            "primarily",
+            "found",
+            "in",
+            "the",
+            "top-left",
+            "section",
+            "limited",
+            "deforestation",
+            "observed",
+            "occurring",
+            "in",
+            "many",
+            "small",
+            "patches",
+            "which",
+            "are",
+            "moderately",
+            "varied",
+            "in",
+            "size"
+          ]
+        },
+        {
+          "raw": "limited deforestation observed concentrated in the top-left region occurring in many small patches, which are showing some variation in size",
+          "tokens": [
+            "limited",
+            "deforestation",
+            "observed",
+            "concentrated",
+            "in",
+            "the",
+            "top-left",
+            "region",
+            "occurring",
+            "in",
+            "many",
+            "small",
+            "patches",
+            "which",
+            "are",
+            "showing",
+            "some",
+            "variation",
+            "in",
+            "size"
+          ]
         }
       ]
     },

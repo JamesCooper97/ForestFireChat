@@ -119,8 +119,8 @@ def main(args):
         for batch in tqdm(test_loader, desc="test_SAC_2"):
             imgA, imgB, seg_label, name = batch
             # Move to GPU, if available
-            imgA = imgA.to(DEVICE).numpy()
-            imgB = imgB.to(DEVICE).numpy()
+            imgA = imgA.cpu().numpy()
+            imgB = imgB.cpu().numpy()
 
             seg_label = seg_label.cpu().numpy()
 

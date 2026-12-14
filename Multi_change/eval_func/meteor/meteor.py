@@ -83,8 +83,8 @@ class Meteor:
         return self.meteor_p.stdout.readline().strip()
 
     def __del__(self):
-        self.lock.acquire()
-        self.meteor_p.stdin.close()
-        self.meteor_p.kill()
-        self.meteor_p.wait()
-        self.lock.release()
+        try:
+            if hasattr(self, "meteor_p") and self.meteor_p:
+                self.meteor_p.terminate()
+        except Exception:
+            pass

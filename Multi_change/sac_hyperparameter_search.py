@@ -89,8 +89,8 @@ class AnyChangeHyperparameterSearcher(object):
 
             imgA, imgB, seg_label, _ = batch
             # Move to GPU, if available
-            imgA = imgA.to(DEVICE).numpy()
-            imgB = imgB.to(DEVICE).numpy()
+            imgA = imgA.cpu().numpy()
+            imgB = imgB.cpu().numpy()
 
             seg_label = seg_label.cpu().numpy()
 

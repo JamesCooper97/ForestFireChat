@@ -5,6 +5,7 @@ from random import *
 import cv2
 import numpy as np
 import torch
+import sys
 
 # import cv2 as cv
 from imageio import imread
@@ -169,6 +170,8 @@ class ForestChangeDataset(Dataset):
     def __getitem__(self, index):
         datafiles = self.files[index]
         name = datafiles["name"]
+        sys.stderr.write(f"Loading [{index}]: {name} | token: {datafiles['token']}\n")
+        sys.stderr.flush()
 
         imgA = datafiles["imgA"]
         imgB = datafiles["imgB"]
@@ -202,6 +205,14 @@ class ForestChangeDataset(Dataset):
             with open(datafiles["token"], "r") as caption_file:
                 caption_list = json.load(caption_file)
 
+            if len(caption_list) != 5:
+                sys.stderr.write(
+                    f"\n[WARNING] Image: {name} | Token File: {datafiles['token']} | "
+                    f"Found {len(caption_list)} captions (truncating to 5)\n"
+                )
+                sys.stderr.flush()
+                caption_list = caption_list[:5]
+
             token_all = np.zeros((len(caption_list), self.max_length), dtype=int)
             token_all_len = np.zeros((len(caption_list), 1), dtype=int)
             for j, tokens in enumerate(caption_list):
@@ -222,7 +233,7 @@ class ForestChangeDataset(Dataset):
                 token_all[j, : len(tokens_encode)] = tokens_encode
                 token_all_len[j] = len(tokens_encode)
             if datafiles["token_id"] is not None:
-                id = int(datafiles["token_id"])
+                id = int(datafiles["token_id"]) % len(caption_list)
                 token = token_all[id]
                 token_len = token_all_len[id].item()
             else:

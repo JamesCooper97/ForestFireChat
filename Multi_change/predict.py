@@ -155,7 +155,7 @@ class Change_Perception(object):
 
         if snapshot_full_path and os.path.exists(snapshot_full_path):
             try:
-                checkpoint = torch.load(snapshot_full_path, map_location=DEVICE)
+                checkpoint = torch.load(snapshot_full_path, map_location=DEVICE, weights_only=False)
             except Exception as e:
                 print(
                     f"Warning: could not load checkpoint ({e}). Running in zero-shot mode."
@@ -297,6 +297,12 @@ class Change_Perception(object):
             str: The final caption (refined if refine_with_gpt4o=True, otherwise the
                  raw trained-model output).
         """
+        if not self._models_loaded:
+            raise RuntimeError(
+                f"Trained model for '{self.dataset_name}' is not loaded "
+                f"(checkpoint: {self.args.checkpoint}). See the load warning above."
+            )
+
         print("model_infer_change_captioning: start")
         imgA, imgB = self.preprocess(path_A, path_B)
         imgA = imgA.to(DEVICE)
@@ -309,14 +315,14 @@ class Change_Perception(object):
             for w in seq
             if w
             not in {
-                self.word_vocab["<START>"],
-                self.word_vocab["<END>"],
-                self.word_vocab["<NULL>"],
+                self._word_vocab["<START>"],
+                self._word_vocab["<END>"],
+                self._word_vocab["<NULL>"],
             }
         ]
         pred_caption = ""
         for i in pred_seq:
-            pred_caption += (list(self.word_vocab.keys())[i]) + " "
+            pred_caption += (list(self._word_vocab.keys())[i]) + " "
         pred_caption = pred_caption.strip()
 
         print("change captioning (trained model):", pred_caption)
@@ -389,6 +395,11 @@ class Change_Perception(object):
             return None
 
     def change_detection(self, path_A, path_B, savepath_mask):
+        if not self._models_loaded:
+            raise RuntimeError(
+                f"Trained model for '{self.dataset_name}' is not loaded "
+                f"(checkpoint: {self.args.checkpoint}). See the load warning above."
+            )
         print("model_infer_change_detection: start")
         imgA, imgB = self.preprocess(path_A, path_B)
         imgA = imgA.to(DEVICE)

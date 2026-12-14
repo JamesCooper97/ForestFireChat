@@ -116,7 +116,7 @@ def main(args):
 
     # Load checkpoint
     snapshot_full_path = args.checkpoint
-    checkpoint = torch.load(snapshot_full_path, map_location=DEVICE)
+    checkpoint = torch.load(snapshot_full_path, map_location=DEVICE,weights_only=False)
 
     args.result_path = os.path.join(
         args.result_path, os.path.basename(snapshot_full_path).replace(".pth", "")
@@ -381,7 +381,7 @@ def main(args):
         Bleu_2 = score_dict["Bleu_2"]
         Bleu_3 = score_dict["Bleu_3"]
         Bleu_4 = score_dict["Bleu_4"]
-        Meteor = score_dict["METEOR"]
+        Meteor = score_dict.get("METEOR", 0.0)
         Rouge = score_dict["ROUGE_L"]
         Cider = score_dict["CIDEr"]
         print(
