@@ -27,7 +27,7 @@ SWEEP_CONFIG = {
     "parameters": {
         "points_per_side": {"values": [16]},  # density of point prompts
         "change_confidence_threshold": {
-            "values": [int(x) for x in np.arange(140, 180, 5)]
+            "values": [int(x) for x in np.arange(60, 160, 5)]
         },  # filters low-confidence mask proposals
         "stability_score_thresh": {
             "values": [round(x, 2) for x in np.arange(0.9, 0.98, 0.01)]
@@ -67,25 +67,27 @@ class AnyChangeHyperparameterSearcher(object):
         evaluator = Evaluator(num_class=NUM_CLASS)
         val_start_time = time.time()
 
+        m = AnyChange(
+            "vit_h",
+            sam_checkpoint=self.args.anychange_network_path,
+        )
+        
+        m.make_mask_generator(
+            points_per_side=config.points_per_side,
+            stability_score_thresh=config.stability_score_thresh,
+        )
+        
+        m.set_hyperparameters(
+            change_confidence_threshold=config.change_confidence_threshold,
+            use_normalized_feature=True,
+            bitemporal_match=True,
+            area_thresh=config.area_thresh,
+            object_sim_thresh=config.object_sim_thresh,
+        )
+
         # Batches
         for batch in tqdm(self.val_loader, desc="val_"):
-            m = AnyChange(
-                "vit_h",
-                sam_checkpoint=self.args.anychange_network_path,
-            )
-
-            m.make_mask_generator(
-                points_per_side=config.points_per_side,
-                stability_score_thresh=config.stability_score_thresh,
-            )
-
-            m.set_hyperparameters(
-                change_confidence_threshold=config.change_confidence_threshold,
-                use_normalized_feature=True,
-                bitemporal_match=True,
-                area_thresh=config.area_thresh,
-                object_sim_thresh=config.object_sim_thresh,
-            )
+            
 
             imgA, imgB, seg_label, _ = batch
             # Move to GPU, if available

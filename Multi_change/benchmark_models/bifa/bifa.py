@@ -13,11 +13,23 @@ import torch.nn as nn
 from benchmark_models.bifa.bifa_help.ImplicitFunction import fpn_ifa
 from benchmark_models.bifa.my_transformer import *
 from benchmark_models.bifa.segformer_head import SegFormerHead
-from mmcv.runner import load_checkpoint
-from mmseg.utils import get_root_logger
+#from mmcv.runner import load_checkpoint
+#from mmseg.utils import get_root_logger
 from timm.layers import DropPath, to_2tuple, trunc_normal_
 from torch.nn import functional as F
 
+import logging
+
+
+def get_root_logger(*args, **kwargs):
+    return logging.getLogger()
+
+
+def load_checkpoint(model, filename, map_location="cpu", strict=False, logger=None):
+    ckpt = torch.load(filename, map_location=map_location)
+    state = ckpt.get("state_dict", ckpt)
+    model.load_state_dict(state, strict=strict)
+    return ckpt
 
 class flowmlp(nn.Module):
     def __init__(self, inplane):

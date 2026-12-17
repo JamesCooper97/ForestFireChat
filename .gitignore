@@ -11,4 +11,11 @@ tmp_dir/
 .vscode/
 wandb/
 Multi_change/data/Forest-Change/
+Multi_change/data/Forest-Change-dataset/
+Multi_change/data/BurnScar-Change/
+Multi_change/data/BurnScar-Change-dataset/
 Multi_change/data/LEVIR-MCI-Trees/
+Multi_change/data/LEVIR-MCI-Trees-dataset/
+Multi_change/predict_results/
+Multi_change/predict_results_val/
+

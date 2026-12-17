@@ -24,6 +24,8 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 DISPLAY_PARAMS = False
 NUM_TASKS = 2
 
+BURNSCAR_MEAN = [79.721, 125.435, 53.608]
+BURNSCAR_STD = [51.298, 58.626, 46.07]
 
 class Trainer(object):
     def __init__(self, args):
@@ -103,11 +105,12 @@ class Trainer(object):
             self.grads = torch.zeros(sum(self.grad_dims), NUM_TASKS).to(DEVICE)
 
         # Custom dataloaders
-        if args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "JL1-CD-Trees"]:
+        if args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "JL1-CD-Trees", "BurnScar-Change"]:
             datasets = []
             for split in ["train", "val"]:
 
-                if args.data_name == "Forest-Change":
+                if args.data_name in ("Forest-Change", "BurnScar-Change"):
+                    burn = args.data_name == "BurnScar-Change"
                     dataset = ForestChangeDataset(
                         data_folder=args.data_folder,
                         list_path=args.list_path,
@@ -126,6 +129,8 @@ class Trainer(object):
                         max_percent_samples=(
                             args.max_percent_samples if split == "train" else None
                         ),
+                        norm_mean=BURNSCAR_MEAN if burn else None,
+                        norm_std=BURNSCAR_STD if burn else None,
                     )
 
                 elif args.data_name == "LEVIR-MCI-Trees":
@@ -280,7 +285,7 @@ class Trainer(object):
         # --- Load checkpoint if resuming ---
         if args.resume_from_checkpoint and args.checkpoint is not None:
             print_log(f"Resuming from checkpoint: {args.checkpoint}", self.log)
-            checkpoint = torch.load(args.checkpoint, map_location=DEVICE)
+            checkpoint = torch.load(args.checkpoint, map_location=DEVICE, weights_only=False)
 
             self.decoder.load_state_dict(checkpoint["decoder_dict"])
             self.encoder_trans.load_state_dict(

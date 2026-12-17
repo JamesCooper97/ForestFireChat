@@ -68,6 +68,16 @@ DATASET_CONFIGS = {
         "std": [0.1592 * 255, 0.1403 * 255, 0.1314 * 255],
         "supports_refinement": False,  # JL1-CD-Trees has no ground-truth captions
     },
+    "BurnScar-Change": {
+        "data_folder": "./data/BurnScar-Change-dataset/images",
+        "list_path": "./data/BurnScar-Change/",
+        "checkpoint": "./models_ckpt/BurnScar-Change_model.pth",
+        "num_classes": 2,
+        "pixel_size": 20,
+        "mean": [79.721, 125.435, 53.608],
+        "std": [51.298, 58.626, 46.07],
+        "supports_refinement": False,
+    },
 }
 
 

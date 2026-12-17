@@ -37,6 +37,8 @@ class ForestChangeDataset(Dataset):
         max_iters=None,
         num_classes=2,
         max_percent_samples=None,
+        norm_mean=None,
+        norm_std=None,
     ):
         """
         :param data_folder: folder where image files are stored
@@ -60,6 +62,8 @@ class ForestChangeDataset(Dataset):
         self.num_classes = num_classes
         self.PIXEL_SIZE = 30
         self.max_percent_samples = max_percent_samples
+        self.norm_mean = norm_mean if norm_mean is not None else NORMALISATION_MEAN
+        self.norm_std = norm_std if norm_std is not None else NORMALISATION_STD
 
         assert self.split in {"train", "val", "test"}
         self.img_ids = [
@@ -192,11 +196,11 @@ class ForestChangeDataset(Dataset):
             imgA = augmented["image"]
             imgB = augmented["image_B"]
         else:
-            for i, _ in enumerate(NORMALISATION_MEAN):
-                imgA[:, :, i] -= NORMALISATION_MEAN[i]
-                imgA[:, :, i] /= NORMALISATION_STD[i]
-                imgB[:, :, i] -= NORMALISATION_MEAN[i]
-                imgB[:, :, i] /= NORMALISATION_STD[i]
+            for i, _ in enumerate(self.norm_mean):
+                imgA[:, :, i] -= self.norm_mean[i]
+                imgA[:, :, i] /= self.norm_std[i]
+                imgB[:, :, i] -= self.norm_mean[i]
+                imgB[:, :, i] /= self.norm_std[i]
 
         imgA = imgA.transpose(2, 0, 1)
         imgB = imgB.transpose(2, 0, 1)

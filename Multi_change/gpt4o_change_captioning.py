@@ -373,10 +373,45 @@ def get_levir_refine_prompt(predicted_caption: str) -> str:
         "9. Output a single sentence only."
     )
 
+def get_burn_refine_prompt(predicted_caption: str) -> str:
+    return (
+        "A trained model produced the following change caption for these two satellite images "
+        "of the same location, before and after a wildfire:\n\n"
+        f'  PREDICTED: "{predicted_caption}"\n\n'
+        "The images are Sentinel-2 false-colour composites (red = shortwave infrared, "
+        "green = near infrared, blue = red band), not natural colour. In this composite, healthy "
+        "vegetation appears green, recently burned ground appears dark red to brown or near black "
+        "(darker usually means more severe burning), bare ground appears pale pink or tan, "
+        "water appears black or very dark, and cloud or smoke appears whitish.\n\n"
+        "Your task: rewrite the caption so it KEEPS the burn size, patch and location wording "
+        "from the prediction, and adds geographic and burn context that you can directly see in "
+        "the images. Where visible and relevant, you may mention:\n"
+        "  - the burn's relation to landscape features (lakes, rivers, roads or other linear "
+        "clearings, ridgelines or terrain shading, forest edges, unburned islands inside the burn)\n"
+        "  - the pattern of the burn (patchy or continuous, irregular or sharp edges)\n"
+        "  - differences in burn severity within the scar\n\n"
+        "Rules:\n"
+        "1. If the prediction says the scene is the same as before, return it unchanged unless a "
+        "burn scar is clearly visible.\n"
+        "2. Do NOT change the predicted size, number of patches or position unless clearly "
+        "contradicted by the images. If the prediction gives no position, add one using terms "
+        "such as 'top-left', 'center', 'bottom-right'.\n"
+        "3. Add at most one or two concrete landscape features that you can clearly see (a lake, "
+        "river, road, ridgeline, forest edge or unburned island), each with its position relative "
+        "to the burn, in no more than 20 added words. If none is clearly visible, add only the "
+        "position.\n"
+        "4. Do NOT describe colours. Do NOT use generic phrases such as 'patchy pattern', "
+        "'irregular edges' or 'varying burn severity'. Do not call the burn patchy if the "
+        "prediction says it is one continuous patch.\n"
+        "5. Do not name places, dates or causes. Do NOT use cardinal directions "
+        "(north, south, east, west).\n"
+        "6. Output a single lower-case sentence with no full stop."
+    )
 
 DATASET_REFINE_PROMPTS = {
     "Forest-Change": get_forest_refine_prompt,
     "LEVIR-MCI-Trees": get_levir_refine_prompt,
+    "BurnScar-Change": get_burn_refine_prompt,
 }
 
 

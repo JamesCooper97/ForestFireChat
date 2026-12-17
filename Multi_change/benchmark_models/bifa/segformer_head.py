@@ -7,10 +7,53 @@ from abc import ABCMeta, abstractmethod
 
 import torch
 import torch.nn as nn
-from mmcv.cnn import ConvModule, normal_init
-from mmcv.runner import auto_fp16
-from mmseg.core import build_pixel_sampler
-from mmseg.ops import resize
+#from mmcv.cnn import ConvModule, normal_init
+#from mmcv.runner import auto_fp16
+#from mmseg.core import build_pixel_sampler
+#from mmseg.ops import resize
+
+import torch.nn.functional as F
+
+
+class ConvModule(nn.Module):
+    """Minimal stand-in for mmcv ConvModule: conv -> BatchNorm -> ReLU."""
+
+    def __init__(self, in_channels, out_channels, kernel_size, stride=1,
+                 padding=0, norm_cfg=None, act_cfg=dict(type="ReLU"), **kwargs):
+        super().__init__()
+        self.conv = nn.Conv2d(in_channels, out_channels, kernel_size,
+                              stride=stride, padding=padding,
+                              bias=norm_cfg is None)
+        self.bn = nn.BatchNorm2d(out_channels) if norm_cfg is not None else None
+        self.activate = nn.ReLU(inplace=True) if act_cfg is not None else None
+
+    def forward(self, x):
+        x = self.conv(x)
+        if self.bn is not None:
+            x = self.bn(x)
+        if self.activate is not None:
+            x = self.activate(x)
+        return x
+
+
+def normal_init(module, mean=0, std=1, bias=0):
+    if hasattr(module, "weight") and module.weight is not None:
+        nn.init.normal_(module.weight, mean, std)
+    if hasattr(module, "bias") and module.bias is not None:
+        nn.init.constant_(module.bias, bias)
+
+
+def auto_fp16(*args, **kwargs):
+    return lambda fn: fn
+
+
+def build_pixel_sampler(*args, **kwargs):
+    raise NotImplementedError("pixel sampler is not used by this benchmark")
+
+
+def resize(input, size=None, scale_factor=None, mode="nearest",
+           align_corners=None, warning=True):
+    return F.interpolate(input, size, scale_factor, mode, align_corners)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

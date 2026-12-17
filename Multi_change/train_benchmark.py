@@ -31,6 +31,8 @@ from utils_tool.utils import *
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+BURNSCAR_MEAN = [79.721, 125.435, 53.608]
+BURNSCAR_STD = [51.298, 58.626, 46.07]
 
 class Trainer(object):
     def __init__(self, args):
@@ -78,11 +80,12 @@ class Trainer(object):
         args.vocab_size = len(args.word_vocab)
         self.build_benchmark_model()
 
-        if args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "JL1-CD-Trees"]:
+        if args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "JL1-CD-Trees", "BurnScar-Change"]:
             datasets = []
             for split in ["train", "val"]:
 
-                if args.data_name == "Forest-Change":
+                if args.data_name in ("Forest-Change", "BurnScar-Change"):
+                    burn = args.data_name == "BurnScar-Change"
                     dataset = ForestChangeDataset(
                         data_folder=args.data_folder,
                         list_path=args.list_path,
@@ -101,6 +104,8 @@ class Trainer(object):
                         max_percent_samples=(
                             args.max_percent_samples if split == "train" else None
                         ),
+                        norm_mean=BURNSCAR_MEAN if burn else None,
+                        norm_std=BURNSCAR_STD if burn else None,
                     )
 
                 elif args.data_name == "LEVIR-MCI-Trees":
@@ -789,7 +794,7 @@ class Trainer(object):
                         self.evaluator.add_batch(seg_label, pred_seg)
                 elif args.benchmark == "bifa":
                     seg_pred = self.model(imgA, imgB)
-                    seg_pred = np.argmax(seg_pred, axis=1)
+                    seg_pred = torch.argmax(seg_pred, dim=1)
                     pred_seg = seg_pred.data.cpu().numpy()
                     seg_label = seg_label.cpu().numpy()
 
@@ -918,7 +923,7 @@ class Trainer(object):
                 Bleu_2 = score_dict["Bleu_2"]
                 Bleu_3 = score_dict["Bleu_3"]
                 Bleu_4 = score_dict["Bleu_4"]
-                Meteor = score_dict["METEOR"]
+                Meteor = score_dict.get("METEOR", 0.0)
                 Rouge = score_dict["ROUGE_L"]
                 Cider = score_dict["CIDEr"]
                 print_log(

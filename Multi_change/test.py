@@ -18,6 +18,9 @@ from utils_tool.utils import *
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+BURNSCAR_MEAN = [79.721, 125.435, 53.608]
+BURNSCAR_STD = [51.298, 58.626, 46.07]
+
 
 def save_mask(pred, gt, name, save_path, args):
     # pred value: 0,1,2; map to black, yellow, red
@@ -157,7 +160,11 @@ def main(args):
 
     encoder.load_state_dict(checkpoint["encoder_dict"])
     encoder_trans.load_state_dict(checkpoint["encoder_trans_dict"], strict=False)
-    decoder.load_state_dict(checkpoint["decoder_dict"])
+    #decoder.load_state_dict(checkpoint["decoder_dict"])
+    dec_sd = checkpoint["decoder_dict"]
+    own = decoder.state_dict()
+    dec_sd = {k: v for k, v in dec_sd.items() if k in own and own[k].shape == v.shape}
+    decoder.load_state_dict(dec_sd, strict=False)
     # Move to GPU, if available
     encoder.eval()
     encoder = encoder.to(DEVICE)
@@ -182,7 +189,8 @@ def main(args):
             pin_memory=True,
             collate_fn=collate_fn_jl1cd,
         )
-    elif args.data_name in ["LEVIR-MCI-Trees", "Forest-Change"]:
+    elif args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "BurnScar-Change"]:
+        burn = args.data_name == "BurnScar-Change"
         dataset = (
             ForestChangeDataset(
                 data_folder=args.data_folder,
@@ -193,8 +201,10 @@ def main(args):
                 max_length=max_length,
                 allow_unk=args.allow_unk,
                 num_classes=args.num_classes,
+                norm_mean=BURNSCAR_MEAN if burn and not args.source_norm else None,
+                norm_std=BURNSCAR_STD if burn and not args.source_norm else None,
             )
-            if "Forest-Change" in args.data_name
+            if args.data_name in ("Forest-Change", "BurnScar-Change")
             else LEVIRMCITreesDataset(
                 data_folder=args.data_folder,
                 list_path=args.list_path,
@@ -503,6 +513,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--num_classes", type=int, default=2)
     parser.add_argument("--split", default="test")
+
+    parser.add_argument("--source_norm", type=str2bool, default=False,
+                    help="use the dataset's default normalisation, not the BurnScar statistics")
 
     args = parser.parse_args()
 

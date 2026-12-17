@@ -114,11 +114,27 @@ def main(args):
     evaluator = Evaluator(num_class=args.num_classes)
 
     with torch.no_grad():
+        m = AnyChange(
+            "vit_h",
+            sam_checkpoint=args.anychange_network_path,
+        )
+        m.make_mask_generator(
+            points_per_side=16,
+            stability_score_thresh=args.stability_score_thresh,
+        )
+        
+        m.set_hyperparameters(
+            change_confidence_threshold=args.change_conf_thresh,
+            use_normalized_feature=True,
+            bitemporal_match=True,
+            area_thresh=args.area_thresh,
+            object_sim_thresh=args.object_sim_thresh,
+        )
         for batch in tqdm(test_loader, desc="test_SAC"):
             imgA, imgB, seg_label, name = batch
             # Move to GPU, if available
-            imgA = imgA.to(DEVICE).numpy()
-            imgB = imgB.to(DEVICE).numpy()
+            imgA = imgA.cpu().numpy()
+            imgB = imgB.cpu().numpy()
 
             seg_label = seg_label.cpu().numpy()
 
@@ -129,22 +145,7 @@ def main(args):
                 imgA = imgA.transpose(1, 2, 0)
                 imgB = imgB.transpose(1, 2, 0)
 
-            m = AnyChange(
-                "vit_h",
-                sam_checkpoint=args.anychange_network_path,
-            )
-            m.make_mask_generator(
-                points_per_side=16,
-                stability_score_thresh=args.stability_score_thresh,
-            )
-
-            m.set_hyperparameters(
-                change_confidence_threshold=args.change_conf_thresh,
-                use_normalized_feature=True,
-                bitemporal_match=True,
-                area_thresh=args.area_thresh,
-                object_sim_thresh=args.object_sim_thresh,
-            )
+            
 
             changemasks, _, _ = m.forward(imgA, imgB)
             pred_seg = create_binary_mask_anychange(changemasks)

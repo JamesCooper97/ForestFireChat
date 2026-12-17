@@ -23,6 +23,8 @@ from utils_tool.utils import *
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+BURNSCAR_MEAN = [79.721, 125.435, 53.608]
+BURNSCAR_STD = [51.298, 58.626, 46.07]
 
 def process_caption(
     seq,
@@ -162,7 +164,7 @@ def main(args):
     args.vocab_size = len(args.word_vocab)
 
     snapshot_full_path = args.checkpoint
-    checkpoint = torch.load(snapshot_full_path, map_location=DEVICE)
+    checkpoint = torch.load(snapshot_full_path, map_location=DEVICE, weights_only=False)
 
     args.result_path = os.path.join(
         args.result_path, os.path.basename(snapshot_full_path).replace(".pth", "")
@@ -233,7 +235,7 @@ def main(args):
             classes=args.num_classes,
         ).to(DEVICE)
 
-        checkpoint = torch.load(snapshot_full_path, map_location=DEVICE)
+        checkpoint = torch.load(snapshot_full_path, map_location=DEVICE, weights_only=False)
         model.load_state_dict(checkpoint["state_dict"])
         model.eval()
     else:
@@ -255,7 +257,8 @@ def main(args):
             pin_memory=True,
             collate_fn=collate_fn_jl1cd,
         )
-    elif args.data_name in ["LEVIR-MCI-Trees", "Forest-Change"]:
+    elif args.data_name in ["LEVIR-MCI-Trees", "Forest-Change", "BurnScar-Change"]:
+        burn = args.data_name == "BurnScar-Change"
         dataset = (
             ForestChangeDataset(
                 data_folder=args.data_folder,
@@ -266,8 +269,10 @@ def main(args):
                 max_length=args.max_length,
                 allow_unk=args.allow_unk,
                 num_classes=args.num_classes,
+                norm_mean=BURNSCAR_MEAN if burn else None,
+                norm_std=BURNSCAR_STD if burn else None,
             )
-            if "Forest-Change" in args.data_name
+            if args.data_name in ("Forest-Change", "BurnScar-Change")
             else LEVIRMCITreesDataset(
                 data_folder=args.data_folder,
                 list_path=args.list_path,
@@ -349,7 +354,7 @@ def main(args):
                 args.test_goal = 0
 
                 seg_pred = model(imgA, imgB)
-                seg_pred = np.argmax(seg_pred, axis=1)
+                seg_pred = torch.argmax(seg_pred, dim=1)
                 pred_seg = seg_pred.data.cpu().numpy()
                 seg_label = seg_label.cpu().numpy()
 
@@ -378,7 +383,7 @@ def main(args):
                 args.test_goal = 0
                 seg_pred = model(imgA, imgB)
 
-                seg_pred = np.argmax(seg_pred, axis=1)
+                seg_pred = torch.argmax(seg_pred, dim=1)
                 pred_seg = seg_pred.data.cpu().numpy()
                 seg_label = seg_label.cpu().numpy()
 
@@ -435,7 +440,7 @@ def main(args):
             Bleu_2 = score_dict["Bleu_2"]
             Bleu_3 = score_dict["Bleu_3"]
             Bleu_4 = score_dict["Bleu_4"]
-            Meteor = score_dict["METEOR"]
+            Meteor = score_dict.get("METEOR", 0.0)
             Rouge = score_dict["ROUGE_L"]
             Cider = score_dict["CIDEr"]
             print(
@@ -507,7 +512,7 @@ if __name__ == "__main__":
         default=10,
         help="print training/validation stats every __ batches",
     )
-    parser.add_argument("--test_batchsize", default=1, help="batch_size for test")
+    parser.add_argument("--test_batchsize", type=int, default=1, help="batch_size for test")
     parser.add_argument("--workers", type=int, default=0, help="for data-loading")
     parser.add_argument(
         "--save_mask", type=str2bool, default=True, help="save the result of masks"
